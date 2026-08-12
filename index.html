@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crisp Widget Bubble — float your Crisp sidebar widgets</title>
+<meta name="description" content="A Chrome extension that pulls Crisp sidebar plugin widgets out into draggable, resizable bubbles that remember their position. Nothing is collected, nothing is uploaded." />
+<link rel="icon" href="assets/icon.png" />
+<meta property="og:title" content="Crisp Widget Bubble — float your Crisp sidebar widgets" />
+<meta property="og:description" content="Draggable, resizable bubbles for the plugin widgets in your Crisp conversation sidebar." />
+<meta property="og:image" content="assets/hero.jpg" />
+<meta property="og:type" content="website" />
+<style>
+  /* Xanh của bảng màu lấy theo icon extension và màu nhấn của Crisp, để trang
+     chủ và sản phẩm nhìn ra là một hệ. */
+  :root {
+    --bg: #0f1621;
+    --surface: #17202e;
+    --border: #263243;
+    --text: #e8edf5;
+    --muted: #93a4bd;
+    --accent: #1972f5;
+    --accent-soft: #7fb0ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-soft); }
+  img { max-width: 100%; height: auto; display: block; }
+  code { font-size: .93em; background: rgba(232,237,245,.08); padding: 1px 6px; border-radius: 5px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---- thanh trên ---- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(15, 22, 33, .82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.2px; }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14.5px; }
+  .nav-links a { color: var(--muted); text-decoration: none; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ---- hero ---- */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 84px 0 72px;
+    background:
+      radial-gradient(760px 520px at 80% -10%, rgba(25, 114, 245, .34), transparent 62%),
+      radial-gradient(620px 460px at 0% 110%, rgba(14, 165, 233, .12), transparent 60%);
+  }
+  .hero h1 {
+    margin: 0; font-size: clamp(34px, 6vw, 55px); line-height: 1.1;
+    font-weight: 800; letter-spacing: -1.4px; max-width: 16ch;
+  }
+  .hero h1 .hl { color: var(--accent-soft); }
+  .hero p.lede { margin: 20px 0 0; font-size: clamp(16px, 2.3vw, 19px); color: var(--muted); max-width: 60ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 22px; border-radius: 11px;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+    border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3b86f7; }
+  .btn-ghost { background: var(--surface); border-color: var(--border); color: var(--text); }
+  .btn-ghost:hover { background: #1e2938; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .pill {
+    font-size: 13px; padding: 6px 13px; border-radius: 999px;
+    background: rgba(232, 237, 245, .06); border: 1px solid rgba(232, 237, 245, .12); color: var(--muted);
+  }
+
+  .shot { margin-top: 54px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+          box-shadow: 0 30px 70px rgba(0, 0, 0, .5); }
+
+  /* ---- các mục ---- */
+  section { padding: 76px 0; border-top: 1px solid var(--border); }
+  h2 { margin: 0 0 12px; font-size: clamp(25px, 3.6vw, 33px); letter-spacing: -.7px; }
+  section > .wrap > p.sub { margin: 0 0 38px; color: var(--muted); max-width: 66ch; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(272px, 1fr)); gap: 18px; }
+  .card { padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; }
+  .card h3 { margin: 0 0 8px; font-size: 16.5px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
+  .split + .split { margin-top: 58px; }
+  .split img { border-radius: 12px; border: 1px solid var(--border); }
+  .split h3 { margin: 0 0 10px; font-size: 21px; letter-spacing: -.3px; }
+  .split p { margin: 0; color: var(--muted); }
+  @media (max-width: 760px) {
+    .split { grid-template-columns: 1fr; }
+    .split .media { order: -1; }
+  }
+
+  .steps { counter-reset: step; display: grid; gap: 14px; max-width: 62ch; }
+  .steps li { color: var(--muted); }
+  .steps li strong { color: var(--text); }
+
+  .note { border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; color: var(--muted); font-size: 15px; }
+
+  footer { padding: 44px 0 60px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  .foot-row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot-links a { color: var(--muted); text-decoration: none; }
+  .foot-links a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <span class="brand"><img src="assets/icon.png" alt="" /> Crisp Widget Bubble</span>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Your Crisp widgets, <span class="hl">out of the sidebar</span></h1>
+    <p class="lede">
+      Crisp caps every plugin widget in the conversation sidebar at 350&nbsp;px tall inside a 300&nbsp;px
+      column. This extension floats the widgets you pick as bubbles you can drag, resize and leave
+      open — on the same page, on the same session, with nothing sent anywhere.
+    </p>
+    <div class="cta">
+      <!-- Khi extension được duyệt lên Chrome Web Store, mở lại nút này:
+           <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/…">Add to Chrome</a> -->
+      <a class="btn btn-primary" href="#how">See how it works</a>
+      <a class="btn btn-ghost" href="privacy.html">Privacy policy</a>
+    </div>
+    <div class="pills">
+      <span class="pill">Multiple widgets at once</span>
+      <span class="pill">Drag &amp; resize</span>
+      <span class="pill">Position remembered</span>
+      <span class="pill">No data collected</span>
+      <span class="pill">Free</span>
+    </div>
+    <div class="shot"><img src="assets/floating.jpg" alt="A Crisp conversation with one plugin widget floated out of the sidebar into a resizable bubble, and a toggle dot for each chosen widget in the bottom-right corner." /></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>What you get</h2>
+    <p class="sub">Everything happens inside your own browser tab. There is no account, no server and no second app to install.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>As big as you need</h3>
+        <p>A bubble is not bound by the sidebar's 350&nbsp;px height or 300&nbsp;px width. Drag the bar to
+           move it, drag the bottom-right corner to resize it.</p>
+      </div>
+      <div class="card">
+        <h3>As many widgets as you like</h3>
+        <p>Tick several widgets and each gets its own bubble, with its own remembered position and
+           size. Nothing floats until you tick it.</p>
+      </div>
+      <div class="card">
+        <h3>Toggle dots</h3>
+        <p>Every chosen widget keeps a round dot in the bottom-right corner. Click to open, click
+           again to close — the open one is ringed in blue.</p>
+      </div>
+      <div class="card">
+        <h3>It survives conversation switches</h3>
+        <p>Crisp rebuilds the sidebar every time you open another conversation. The bubble you had
+           open is re-opened on the rebuilt widget automatically.</p>
+      </div>
+      <div class="card">
+        <h3>The widget keeps its session</h3>
+        <p>The widget iframe is never moved to a different parent, so its signed Crisp session and
+           SDK handshake stay intact. Only its CSS layout changes.</p>
+      </div>
+      <div class="card">
+        <h3>One-click undo</h3>
+        <p>The <code>⤓</code> button puts a widget straight back into the sidebar and unticks it.
+           Turn the whole thing off with a single checkbox.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Three things worth knowing before you install it.</p>
+
+    <div class="split">
+      <div>
+        <h3>You choose the widgets</h3>
+        <p>Click the toolbar icon and you get the list of plugin widgets found in your open Crisp
+           tab, icons included. Tick the ones you want floating and save — open Crisp tabs update
+           immediately. A widget from a conversation that has not been scanned yet can be added by
+           typing its name.</p>
+      </div>
+      <div class="media"><img src="assets/settings.jpg" alt="The settings popup, listing the widgets found in the open Crisp tab with a checkbox and icon for each, plus default width and height fields." /></div>
+    </div>
+
+    <div class="split">
+      <div class="media"><img src="assets/floating.jpg" alt="The same widget shown twice: squeezed inside the Crisp sidebar with an Expand link, and floated as a tall bubble over the conversation." /></div>
+      <div>
+        <h3>Nothing is rebuilt, only re-laid out</h3>
+        <p>Moving a widget's iframe to another parent would make Chrome reload it, and the widget
+           would lose the signed session Crisp handed it. So the extension never re-parents anything:
+           it changes CSS on the elements already on the page and adds its own drag bar and dots
+           next to them.</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <div>
+        <h3>Closed until you click</h3>
+        <p>A fresh page shows nothing but a column of dots in the corner — one per widget you
+           picked. Click a dot to open that bubble, click it again to close. Only one bubble is open
+           at a time, and nothing opens by itself.</p>
+      </div>
+      <div class="media"><img src="assets/dots.jpg" alt="A Crisp conversation with every bubble closed, leaving one round toggle dot per chosen widget in the bottom-right corner." /></div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <h2>Privacy</h2>
+    <p class="sub">
+      Crisp Widget Bubble has no servers. It does not collect, transmit or sell any data, and it
+      contains no analytics, telemetry or tracking of any kind.
+    </p>
+    <p class="note">
+      The only thing it stores is your own settings — which widgets you picked, where you left each
+      bubble, and the widget names and icons it found in your tab so the popup can list them. All of
+      it stays in your browser and is removed when you uninstall.
+      Read the full <a href="privacy.html">privacy policy</a>.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>Crisp Widget Bubble — free, unofficial, not affiliated with Crisp.</span>
+    <span class="foot-links">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="mailto:nam@litcommerce.com">Support</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

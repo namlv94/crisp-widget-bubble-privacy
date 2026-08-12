@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy Policy — Crisp Widget Bubble</title>
+<meta name="description" content="Crisp Widget Bubble does not collect, transmit or sell any data. It stores only your own settings, in your own browser." />
+<link rel="icon" href="assets/icon.png" />
+<style>
+  :root {
+    --bg: #0f1621; --surface: #17202e; --border: #263243;
+    --text: #e8edf5; --muted: #93a4bd; --accent: #1972f5; --accent-soft: #7fb0ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-soft); }
+  code { font-size: .93em; background: rgba(232,237,245,.08); padding: 1px 6px; border-radius: 5px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 1px solid var(--border); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; color: var(--text); }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  .nav a.back { color: var(--muted); text-decoration: none; font-size: 14.5px; }
+  .nav a.back:hover { color: var(--text); }
+  main { padding: 56px 0 80px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: -1px; }
+  .updated { color: var(--muted); font-size: 14px; margin: 8px 0 34px; }
+  h2 { margin: 40px 0 12px; font-size: 20px; letter-spacing: -.3px; }
+  p, li { color: #c3cddc; }
+  li { margin-bottom: 9px; }
+  strong { color: var(--text); }
+  .callout {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding: 18px 20px; margin: 26px 0;
+  }
+  .callout p { margin: 0; }
+  footer { border-top: 1px solid var(--border); padding: 28px 0 56px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="assets/icon.png" alt="" /> Crisp Widget Bubble</a>
+    <a class="back" href="index.html">← Back to home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: 12 August 2026</p>
+
+  <div class="callout">
+    <p><strong>Crisp Widget Bubble does not collect, transmit, or sell any data.</strong> It has no
+    servers, no accounts and no analytics, and it makes no network requests of its own. Everything
+    it stores stays in your own browser.</p>
+  </div>
+
+  <h2>What the extension stores</h2>
+  <p>To keep behaving the same after a reload, the extension saves the following with
+  <code>chrome.storage.local</code>, <strong>on your device only</strong>:</p>
+  <ul>
+    <li><strong>The widgets you picked</strong> — the list of widget titles you ticked in the
+      settings popup.</li>
+    <li><strong>Where each bubble sits</strong> — position and size per widget, plus the default
+      width and height, and the on/off switch.</li>
+    <li><strong>The widget list found in your Crisp tab</strong> — the titles and icon URLs read from
+      the sidebar the last time the page was scanned, so that the settings popup can show you a list
+      to tick. The popup cannot read the page directly, which is why this is stored.</li>
+  </ul>
+
+  <h2>What the extension does not do</h2>
+  <ul>
+    <li>It does not read, store or transmit the content of your conversations, customer data,
+      contacts, or anything else inside Crisp.</li>
+    <li>It does not send anything to the developer or to any third party — it makes no network
+      requests at all.</li>
+    <li>It does not use analytics, telemetry, tracking, cookies or advertising.</li>
+    <li>It does not run on any website other than <code>app.crisp.chat</code>.</li>
+    <li>It does not execute remotely hosted code. All code ships inside the extension package.</li>
+  </ul>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong><code>storage</code></strong> — to save the settings listed above. Nothing else is
+      written and nothing is ever read back out of the browser.</li>
+    <li><strong>Host access to <code>https://app.crisp.chat/*</code></strong> — the content script
+      needs to run on the page whose sidebar widgets it re-lays-out. This is the only site the
+      extension is allowed on.</li>
+  </ul>
+
+  <h2>Removing your data</h2>
+  <p>Uninstalling the extension deletes everything it stored. You can also clear the saved positions
+  at any time with the <strong>Forget positions</strong> button in the settings popup, or untick all
+  widgets to put them back into the sidebar.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: <a href="mailto:nam@litcommerce.com">nam@litcommerce.com</a></p>
+
+  <p>Crisp Widget Bubble is an unofficial, independent extension and is not affiliated with or
+  endorsed by Crisp IM SAS.</p>
+</main>
+
+<footer>
+  <div class="wrap"><a href="index.html">Crisp Widget Bubble</a> — float your Crisp sidebar widgets.</div>
+</footer>
+
+</body>
+</html>
