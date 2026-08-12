@@ -8,4 +8,4 @@ plugin widgets of the Crisp conversation sidebar as draggable, resizable bubbles
 
 This repository contains the published pages only — no extension source code.
 
-Contact: nam@litcommerce.com
+Contact: laivannamyknb@gmail.com
